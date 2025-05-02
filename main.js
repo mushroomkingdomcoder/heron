@@ -12,6 +12,11 @@ const HEIGHT = 0.5;
 const MOVE_SPD = 1;
 const LOOK_SPD = 0.05;
 
+// html handles
+const header = document.querySelector("#header");
+const newBird = document.querySelector("#newBird");
+const about = document.querySelector("#info");
+
 // THREE.js init
 const scene = new gfx.Scene();
 const camera = new gfx.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
@@ -86,7 +91,12 @@ document.body.appendChild(renderer.domElement);
 
                 scene.add(gltf.scene);
 
-                if (i == (N_TREES - 1)) document.body.removeChild(document.querySelector("#alert"));
+                if (i == (N_TREES - 1))
+                {
+                    header.classList.add("interact");
+                    console.log(header.classList);
+                    document.body.removeChild(document.querySelector("#alert"));
+                }
             }
         )
     }
@@ -116,37 +126,57 @@ document.body.appendChild(renderer.domElement);
     
 
 // audio API
+let page, entry;
 InitAudio();
 function InitAudio()
 {
-    const query = "all";
+    newBird.disabled = true;
+    newBird.style.opacity = "0.5";
+    newBird.innerHTML = "<p>Fetching...</p>";
+
+    page = Math.floor(20 * Math.random()) + 1;
+    const query = `all&page=${page}`;
     const xenocanto = `https://www.xeno-canto.org/api/2/recordings?query=${query}`;
     fetch(xenocanto)
         .then(function(response) { return response.json(); })
         .then(function({ recordings }) 
             {
-                const sample = recordings[Math.floor(Math.random() * recordings.length)];
+                entry = Math.floor(Math.random() * recordings.length);
+                const sample = recordings[entry];
                 console.log(sample.file);
                 const audio = document.querySelector("audio");
                 audio.src = sample.file;
                 audio.loop = true;
                 audio.play();
+
+                const bird = document.querySelector("#bird");
+                bird.textContent = `${sample.en} [${page}][${entry}]`;
+
+                newBird.innerHTML = "<p>New Song</p>";
+                newBird.style.opacity = "1";
+                newBird.disabled = false;
             })
 }
 
 // logic
 var then = performance.now() / 1000;
+let now, time;
 function UpdateModel()
 {
-    const now = performance.now() / 1000;
-    const time = now - then;
+    now = performance.now() / 1000;
+    time = now - then;
     then = now;
 
     const radians = (now - START) * Math.PI * GAME_SPEED / 2;
     atmos.rotation.z = radians / 2;
     sun.position.set(WORLD_RADIUS * Math.cos(radians), WORLD_RADIUS * Math.sin(radians), 0);
     sunlight.position.copy(sun.position.multiplyScalar(0.95));
+}
+setInterval(UpdateModel, 1 / FPS);
 
+// input
+function UpdateControls()
+{
     controls.update(time);
     if (camera.position.y != HEIGHT) camera.position.y = HEIGHT;
     if (camera.position.x > WORLD_RADIUS - 1) camera.position.x = WORLD_RADIUS - 1;
@@ -154,7 +184,16 @@ function UpdateModel()
     if (camera.position.z > WORLD_RADIUS - 1) camera.position.z = WORLD_RADIUS - 1;
     if (camera.position.z < -WORLD_RADIUS + 1) camera.position.z = -WORLD_RADIUS + 1;
 }
-setInterval(UpdateModel, 1 / FPS);
+window.addEventListener("keydown", UpdateControls);
+
+// html buttons
+newBird.addEventListener("click", InitAudio);
+about.addEventListener("click",
+    function()
+    {
+        alert("\u00A9Francis Desany 5/2/25\nWUSTL CSE 204A Final Project\n\nMove: WASD\nLook Around: Press any key and move mouse")
+    }
+)
 
 // display
 function RenderFrame()
