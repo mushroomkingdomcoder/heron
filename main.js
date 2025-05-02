@@ -9,8 +9,8 @@ const GAME_SPEED = 1 / 60 / 12; // 12-min = half-day
 const START = performance.now() / 1000;
 const N_TREES = 25;
 const HEIGHT = 0.5;
-const MOVE_SPD = 1;
-const LOOK_SPD = 0.05;
+const MOVE_SPD = 3;
+const LOOK_SPD = 0.1;
 
 // html handles
 const header = document.querySelector("#header");
@@ -175,9 +175,12 @@ function UpdateModel()
 setInterval(UpdateModel, 1 / FPS);
 
 // input
-function UpdateControls()
+function UpdateControls({ key })
 {
-    controls.update(time);
+    const valid_keys = "wasdf";
+    if (valid_keys.indexOf(key) == -1) return;
+
+    controls.update(time / 2);
     if (camera.position.y != HEIGHT) camera.position.y = HEIGHT;
     if (camera.position.x > WORLD_RADIUS - 1) camera.position.x = WORLD_RADIUS - 1;
     if (camera.position.x < -WORLD_RADIUS + 1) camera.position.x = -WORLD_RADIUS + 1;
@@ -191,7 +194,7 @@ newBird.addEventListener("click", InitAudio);
 about.addEventListener("click",
     function()
     {
-        alert("\u00A9Francis Desany 5/2/25\nWUSTL CSE 204A Final Project\n\nMove: WASD\nLook Around: Press any key and move mouse")
+        alert("\u00A9Francis Desany 5/2/25\nWUSTL CSE 204A Final Project\n\nMove: WASD\nLook Around: WASDF + Mouse Move")
     }
 )
 
@@ -205,4 +208,7 @@ function RenderFrame()
     renderer.render(scene, camera);
 }
 renderer.setAnimationLoop(RenderFrame);
+
+
+
 
