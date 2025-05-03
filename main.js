@@ -161,7 +161,7 @@ function InitAudio()
             })
         .catch(function()
             {
-                alert("CORS error in API fetch\nPlease retry with a CORS-unblocking browser extension");
+                alert("CORS error in API fetch\nPlease retry with a CORS-unblocking browser extension\n\nGoogle Chrome: \"CORS Unblock\"\nFirefox: \"CORS Everywhere\"");
                 newBird.innerHTML = "<p>New Song</p>";
                 newBird.style.opacity = "1";
                 newBird.disabled = false;
