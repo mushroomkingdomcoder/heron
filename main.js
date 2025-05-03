@@ -94,7 +94,6 @@ document.body.appendChild(renderer.domElement);
                 if (i == (N_TREES - 1))
                 {
                     header.classList.add("interact");
-                    console.log(header.classList);
                     document.body.removeChild(document.querySelector("#alert"));
                 }
             }
@@ -138,7 +137,11 @@ function InitAudio()
     const query = `all&page=${page}`;
     const xenocanto = `https://www.xeno-canto.org/api/2/recordings?query=${query}`;
     fetch(xenocanto)
-        .then(function(response) { return response.json(); })
+        .then(function(response)
+            {
+                if (response.ok) return response.json();
+                throw new Error("CORS"); 
+            })
         .then(function({ recordings }) 
             {
                 entry = Math.floor(Math.random() * recordings.length);
@@ -152,6 +155,13 @@ function InitAudio()
                 const bird = document.querySelector("#bird");
                 bird.textContent = `${sample.en} [${page}][${entry}]`;
 
+                newBird.innerHTML = "<p>New Song</p>";
+                newBird.style.opacity = "1";
+                newBird.disabled = false;
+            })
+        .catch(function()
+            {
+                alert("CORS error in API fetch\nPlease retry with a CORS-unblocking browser extension");
                 newBird.innerHTML = "<p>New Song</p>";
                 newBird.style.opacity = "1";
                 newBird.disabled = false;
