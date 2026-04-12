@@ -133,9 +133,11 @@ function InitAudio()
     newBird.style.opacity = "0.5";
     newBird.innerHTML = "<p>Fetching...</p>";
 
-    page = Math.floor(20 * Math.random()) + 1;
-    const query = `all&page=${page}`;
-    const xenocanto = `https://www.xeno-canto.org/api/2/recordings?query=${query}`;
+    // API call (v3)
+    const nPages = 9908;
+    const page = Math.floor(Math.random() * nPages) + 1;
+    const query = `grp:birds&page=${page}`;
+    const xenocanto = `https://www.xeno-canto.org/api/3/recordings?key=c19f3e3f5d8a7cd8fd52b244cecff8391f1d17b2&query=${query}`;
     fetch(xenocanto)
         .then(function(response)
             {
